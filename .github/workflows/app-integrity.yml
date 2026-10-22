@@ -1,0 +1,28 @@
+name: App integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Required files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in index.html app/index.html app/ufc-offline-full.html app/service-worker.js app/manifest.webmanifest app/icon.svg; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+      - name: Check the deployed app
+        run: node .github/scripts/check-app.mjs
