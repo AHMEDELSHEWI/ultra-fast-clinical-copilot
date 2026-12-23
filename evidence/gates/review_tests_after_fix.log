@@ -1,0 +1,18 @@
+TAP version 13
+# Subtest: the checklist shows the thresholds it asks the consultant to sign
+ok 1 - the checklist shows the thresholds it asks the consultant to sign
+# Subtest: every operator the engine evaluates is written out in words the consultant can check
+ok 2 - every operator the engine evaluates is written out in words the consultant can check
+# Subtest: a condition the checklist cannot write out stops the build instead of printing "?"
+ok 3 - a condition the checklist cannot write out stops the build instead of printing "?"
+# Subtest: REVIEW.md describes the content as it is now
+ok 4 - REVIEW.md describes the content as it is now
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.10194

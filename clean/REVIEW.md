@@ -230,13 +230,13 @@ Status: DRAFT — pending consultant clinical review. Doses only where verified 
 
 ### r_acs_considered
 
-- [ ] Applies when: dx.consider.acs ?
+- [ ] Applies when: dx.consider.acs is recorded
 - Specialties: Cardiology
 - [ ] Relevant score: timi — ACS under consideration: 14-day risk (UA/NSTEMI).
 
 ### r_pe_considered
 
-- [ ] Applies when: dx.consider.pe ?
+- [ ] Applies when: dx.consider.pe is recorded
 - Specialties: Pulmonology
 - [ ] Relevant score: spesi — Once PE is confirmed: 30-day mortality risk.
 
@@ -304,7 +304,7 @@ Status: DRAFT — pending consultant clinical review. Doses only where verified 
 - [ ] CONSIDER: bnp — Supports or argues against heart failure as the cause. (sources: **NEEDS SOURCE**)
 
 ### i_hypox
-- [ ] Applies when: vitals.spo2 ?
+- [ ] Applies when: vitals.spo2 < 94
 - [ ] NOW: blood_gas — SpO2 below 94%: assess oxygenation, ventilation and acid–base. (sources: **NEEDS SOURCE**)
 
 ### i_pe_ddimer
@@ -316,7 +316,7 @@ Status: DRAFT — pending consultant clinical review. Doses only where verified 
 - [ ] NOT_ROUTINE: d_dimer — PERC negative in a low-suspicion patient: further PE testing not routinely needed. (sources: perc2004)
 
 ### i_pe_likely
-- [ ] Applies when: score.wells_pe.total ?
+- [ ] Applies when: score.wells_pe.total > 4
 - [ ] NOW: ctpa — PE likely by Wells: proceed to imaging (D-dimer not used to exclude). (sources: pe2019, wells2000)
 
 ### i_syncope
@@ -432,7 +432,7 @@ Status: DRAFT — pending consultant clinical review. Doses only where verified 
 - [ ] NOW: us_dvt — DVT likely by Wells: compression ultrasound. (sources: wellsdvt2003)
 
 ### i_dvt_unlikely
-- [ ] Applies when: score.wells_dvt.total ?
+- [ ] Applies when: score.wells_dvt.total < 2
 - [ ] SOON: d_dimer — DVT unlikely by Wells: a negative D-dimer can exclude DVT. (sources: wellsdvt2003)
 
 ## Medications (doses only where verified)
@@ -493,12 +493,12 @@ Status: DRAFT — pending consultant clinical review. Doses only where verified 
 
 ## Medication context rules
 
-- [ ] m_brady: vitals.hr ? → atropine/brady, epinephrine/brady_infusion, dopamine/brady, atropine/brady_ped, epinephrine/brady_ped — Heart rate below 50: if bradycardia is causing symptoms or instability (2025 AHA bradycardia algorithm).
+- [ ] m_brady: vitals.hr < 50 → atropine/brady, epinephrine/brady_infusion, dopamine/brady, epinephrine/brady_ped, atropine/brady_ped — Heart rate below 50: if bradycardia is causing symptoms or instability (2025 AHA bradycardia algorithm).
 - [ ] m_svt: ecg.rhythm = svt → adenosine/svt — Regular narrow-complex tachycardia: vagal manoeuvres, then adenosine if stable.
 - [ ] m_vt: ecg.rhythm = vt → amiodarone/vt_stable, procainamide/vt_stable — Wide-complex tachycardia: antiarrhythmic if stable; synchronized cardioversion if unstable.
-- [ ] m_anaph: dx.consider.anaphylaxis ? → epinephrine/anaphylaxis, crystalloid/anaphylaxis, glucagon/anaph_bb, glucagon/anaph_bb_ped — Anaphylaxis under consideration: IM epinephrine is first-line (WAO 2020).
-- [ ] m_sepsis: (score.qsofa.total >= 2 OR score.news2.total >= 5 OR dx.consider.sepsis ?) → crystalloid/sepsis, norepinephrine/septic_shock — Possible sepsis with hypoperfusion: fluids and, for septic shock, norepinephrine (SSC 2021).
-- [ ] m_acs: dx.consider.acs ? → aspirin/acs — ACS under consideration.
+- [ ] m_anaph: dx.consider.anaphylaxis is recorded → epinephrine/anaphylaxis, crystalloid/anaphylaxis, glucagon/anaph_bb, glucagon/anaph_bb_ped — Anaphylaxis under consideration: IM epinephrine is first-line (WAO 2020).
+- [ ] m_sepsis: (score.qsofa.total >= 2 OR score.news2.total >= 5 OR dx.consider.sepsis is recorded) → crystalloid/sepsis, norepinephrine/septic_shock — Possible sepsis with hypoperfusion: fluids and, for septic shock, norepinephrine (SSC 2021).
+- [ ] m_acs: dx.consider.acs is recorded → aspirin/acs — ACS under consideration.
 
 ## ICD-10 mapping (WHO ICD-10)
 

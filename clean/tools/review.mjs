@@ -1,20 +1,36 @@
-// Generates REVIEW.md from pack.json so the review checklist can never drift from the shipped content.
+// Generates REVIEW.md, the checklist the consultant signs, from the shipped content.
+// tests/review.test.mjs fails when REVIEW.md no longer matches the content, so the two cannot drift apart.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SCORES } from '../src/content/scores.js';
 import { DRUGS, MED_RULES } from '../src/content/drugs.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'src/content/pack.json'), 'utf8'));
 
-const cond = (c) => {
+/**
+ * A rule condition in words, with its threshold. Same operators, in the same order, as
+ * evalCondition in src/core/questions.js. An operator this function does not know is an error:
+ * a condition must never reach the consultant with its number missing.
+ */
+export function cond(c) {
   if (!c) return 'always';
   if (c.all) return c.all.map(cond).join(' AND ');
   if (c.any) return `(${c.any.map(cond).join(' OR ')})`;
-  const op = 'eq' in c ? `= ${c.eq}` : 'gte' in c ? `>= ${c.gte}` : 'lte' in c ? `<= ${c.lte}` : 'neq' in c ? `!= ${c.neq}` : '?';
-  return `${c.fact} ${op}`;
-};
+  if ('exists' in c) return `${c.fact} ${c.exists ? 'is recorded' : 'is not recorded'}`;
+  if ('in' in c) return `${c.fact} is one of ${c.in.join(', ')}`;
+  if ('eq' in c) return `${c.fact} = ${c.eq}`;
+  if ('neq' in c) return `${c.fact} != ${c.neq}`;
+  if ('gte' in c) return `${c.fact} >= ${c.gte}`;
+  if ('lte' in c) return `${c.fact} <= ${c.lte}`;
+  if ('lt' in c) return `${c.fact} < ${c.lt}`;
+  if ('gt' in c) return `${c.fact} > ${c.gt}`;
+  throw new Error(`review: this condition cannot be written out for the consultant: ${JSON.stringify(c)}`);
+}
+
+/** The full text of REVIEW.md for the content as it is now. */
+export function renderReview() {
 const L = [];
 L.push('# Clinical content review checklist', '');
 L.push(`Content pack: ${pack.version}`, '', `Status: ${pack.reviewStatus}`, '');
@@ -61,7 +77,13 @@ L.push('');
 L.push('## History questions', '', '| Sign-off | Id | Complaint(s) | Question | Red flag |', '|---|---|---|---|---|');
 for (const q of pack.questions) L.push(`| [ ] | ${q.id} | ${q.complaints.join(', ')} | ${q.prompt.en} | ${q.redFlag ? 'yes' : ''} |`);
 L.push('', '## Complaints', '', ...pack.complaints.map((c) => `- [ ] ${c.label.en} (${c.key}); Arabic: ${c.label.ar}`), '');
-const out = L.join('\n');
-fs.writeFileSync(path.join(root, 'REVIEW.md'), out);
-const needs = (out.match(/NEEDS SOURCE/g) ?? []).length;
-console.log(`REVIEW.md written (${needs} item(s) need a source).`);
+return L.join('\n');
+}
+
+// Run directly (npm run review): write the file. Imported (tests): nothing is written.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const out = renderReview();
+  fs.writeFileSync(path.join(root, 'REVIEW.md'), out);
+  const needs = (out.match(/NEEDS SOURCE/g) ?? []).length;
+  console.log(`REVIEW.md written (${needs} item(s) need a source).`);
+}
