@@ -86,6 +86,24 @@ export function calcDose(use, ctx) {
   return { ok: false, needs: [], reason: 'Dose format not recognised.' };
 }
 
+const foldAlef = (t) => t.replace(/[أإآ]/g, 'ا');
+const reEscape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Does the allergy text name this drug? The name or a synonym must stand as a whole word.
+ * A substring test is not enough: "epi" is inside cefepime, carbamazepine and epidural, and "asa"
+ * is inside nasal and sulfasalazine, which raised a false CRITICAL flag on epinephrine and aspirin.
+ * Arabic names may carry a joined article or preposition (الأدرينالين، بالأدرينالين).
+ */
+export function allergyNames(drug, allergyText) {
+  const text = foldAlef(String(allergyText ?? '').toLowerCase());
+  const names = [drug.name, ...(drug.synonyms ?? [])].map((x) => foldAlef(x.toLowerCase().split(' (')[0].trim())).filter(Boolean);
+  return names.some((n) => {
+    const joined = /\p{Script=Arabic}/u.test(n) ? '(?:وال|بال|لل|ال|و|ب|ل)?' : '';
+    return new RegExp(`(?<![\\p{L}\\p{N}])${joined}${reEscape(n)}(?![\\p{L}\\p{N}])`, 'u').test(text);
+  });
+}
+
 /** Administration records for a drug (from the timeline). */
 export function administered(store, drugId) {
   return store.timeline().filter((e) => (e.type === 'medication' || e.type === 'resus') && e.data?.drug === drugId);
@@ -100,8 +118,7 @@ export function safetyChecks(drug, use, ctx, store) {
   const add = (level, text) => out.push({ level, text });
   if (ctx.allergyStatus === undefined && !ctx.allergyText) add('important', 'Allergy status not documented — ask before giving.');
   if (ctx.allergyStatus === 'yes' || (ctx.allergyStatus === undefined && ctx.allergyText)) {
-    const names = [drug.name, ...(drug.synonyms ?? [])].map((x) => x.toLowerCase().split(' (')[0]);
-    if (names.some((n) => n && ctx.allergyText.includes(n))) add('critical', `Documented allergy matches ${drug.name}.`);
+    if (allergyNames(drug, ctx.allergyText)) add('critical', `Documented allergy matches ${drug.name}.`);
     else add('caution', `Drug allergy documented (${ctx.allergyText || 'details not recorded'}) — confirm it does not involve ${drug.name}.`);
   }
   if (ctx.pregnancy === 'yes' || ctx.pregnancy === 'possible') add('caution', 'Pregnancy recorded or possible — pregnancy-specific dosing and safety have not been reviewed in this build; check before use.');
@@ -147,6 +164,43 @@ export function suggestMeds(pack, store, { extra = {}, ignoreDx = false } = {}) 
     }
   }
   return out;
+}
+
+/** The use of each drug in the cardiac arrest algorithm: [adult use, paediatric use]. */
+export const ARREST_USES = Object.freeze({ epinephrine: ['arrest', 'arrest_ped'], amiodarone: ['vf', 'vf_ped'], lidocaine: ['vf', 'vf_ped'] });
+
+// How many doses the cited cardiac arrest algorithm gives. A drug that is not listed has no stated number.
+// Amiodarone, adult: "First dose: 300 mg bolus. Second dose: 150 mg." Child: "May repeat up to 3 doses".
+const ARREST_MAX_DOSES = Object.freeze({ amiodarone: { adult: 2, child: 3 } });
+
+/** Number of doses the algorithm gives for this drug, or null when it states none. */
+export function arrestMaxDoses(drugId, child) {
+  const m = ARREST_MAX_DOSES[drugId];
+  return m ? (child ? m.child : m.adult) : null;
+}
+
+/**
+ * The nth dose (1-based) of a drug during cardiac arrest.
+ * @returns {{ ok, amount?, unit?, text?, reason?, limitReached? }}
+ */
+export function arrestDose(drugId, ctx, nth = 1) {
+  if (ctx.child === null || ctx.child === undefined) return { ok: false, needs: ['patient.age'], reason: 'Select adult or child' };
+  const [adultUse, childUse] = ARREST_USES[drugId];
+  const use = DRUG_BY_ID[drugId].uses.find((u) => u.id === (ctx.child ? childUse : adultUse));
+  const max = arrestMaxDoses(drugId, ctx.child);
+  if (max !== null && nth > max) return { ok: false, limitReached: true, reason: `Maximum ${max} doses given (cardiac arrest algorithm).` };
+  if (!ctx.child && nth > 1 && use.second) {
+    if (use.second.fixed !== undefined) return { ok: true, amount: use.second.fixed, unit: use.second.unit, text: `${use.second.fixed} ${use.second.unit} ${use.route}` };
+    const r2 = calcDose({ ...use, dose: use.second, freq: 'subsequent dose' }, ctx);
+    return r2.ok ? { ...r2, text: r2.text.replace(/\.$/, '') } : r2;
+  }
+  if (ctx.child && drugId === 'amiodarone' && nth > 1) {
+    const r = calcDose(use, ctx); if (!r.ok) return r;
+    const amt = Math.min(r.amount, 150);
+    return { ok: true, amount: amt, unit: 'mg', text: `${fmt(amt)} mg ${use.route} (subsequent dose, max 150 mg)` };
+  }
+  const r = calcDose(use, ctx);
+  return r.ok ? { ...r, text: r.text.replace(/\.$/, '') } : r;
 }
 
 export const ALL_DRUGS = DRUGS;

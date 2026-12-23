@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: adult amiodarone in cardiac arrest: 300 mg, then 150 mg, then no more
+ok 1 - adult amiodarone in cardiac arrest: 300 mg, then 150 mg, then no more
+# Subtest: paediatric amiodarone: 5 mg/kg up to three doses, as before
+ok 2 - paediatric amiodarone: 5 mg/kg up to three doses, as before
+# Subtest: epinephrine repeats without a stated number of doses
+ok 3 - epinephrine repeats without a stated number of doses
+# Subtest: adult lidocaine: 1–1.5 mg/kg, then 0.5–0.75 mg/kg
+ok 4 - adult lidocaine: 1–1.5 mg/kg, then 0.5–0.75 mg/kg
+# Subtest: open decision MED-02: a third adult lidocaine dose is still offered
+ok 5 - open decision MED-02: a third adult lidocaine dose is still offered
+# Subtest: without adult or child chosen no arrest dose is shown
+ok 6 - without adult or child chosen no arrest dose is shown
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.800782

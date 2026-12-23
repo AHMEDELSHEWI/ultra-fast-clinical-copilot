@@ -245,7 +245,6 @@ def main():
         check('Working diagnosis' in pt, 'working diagnosis chosen automatically')
         check('Atropine' in pt and '1 mg' in pt, 'treatment with calculated dose planned automatically')
         check(page.evaluate("window.__UFC.store.getFact('inv.ecg')") is None, 'nothing in the record before approval')
-        page.screenshot(path='/tmp/claude-0/-home-claude/f628389d-3ddd-592f-b161-98061ccf2e81/scratchpad/autoplan.png', full_page=True)
         page.click('[data-act="plan-approve"]')
         note = page.evaluate("window.__UFC.copy('complete')")
         check(page.evaluate("window.__UFC.store.getFact('inv.ecg')") == 'requested', 'one tap: investigations requested')
@@ -257,7 +256,6 @@ def main():
                 break
             page.click('[data-act="answer"][data-v="no"]') if page.query_selector('[data-act="answer"][data-v="no"]') else page.click('[data-act="answer"]')
         if page.query_selector('[data-act="plan-approve"]'): page.click('[data-act="plan-approve"]')
-        page.screenshot(path='/tmp/claude-0/-home-claude/f628389d-3ddd-592f-b161-98061ccf2e81/scratchpad/autoplan-done.png', full_page=True)
         check('Auto plan approved' in page.inner_text('main'), 'plan shows approved state')
 
         # ---- resuscitation mode: timers, weight-based paediatric doses, everything time-stamped
@@ -273,6 +271,20 @@ def main():
         page.wait_for_timeout(1200)
         check(page.inner_text('[data-timer="epi"]') not in ('', '--:--', '—'), 'epinephrine timer running')
         check('RESUSCITATION' in page.evaluate("window.__UFC.copy('complete')") and 'Cardiac arrest — CPR started' in page.evaluate("window.__UFC.copy('complete')"), 'resuscitation events documented in the note')
+
+        # ---- resuscitation mode, adult: amiodarone 300 mg, then 150 mg, then no third dose
+        page.click('[data-act="home"]'); page.click('[data-act="new-case"]'); page.fill('#age', '60'); page.click('[data-act="sex"][data-v="male"]'); page.click('[data-act="intake-submit"]')
+        page.click('[data-act="resus-open"]')
+        page.click('[data-act="resus"][data-kind="start"]')
+        amio_btn = '[data-act="resus-drug"][data-kind="amiodarone"]'
+        check('300 mg' in page.inner_text(amio_btn), 'adult resus: first amiodarone dose is 300 mg')
+        page.click(amio_btn); page.wait_for_timeout(300)
+        check('150 mg' in page.inner_text(amio_btn), 'adult resus: second amiodarone dose is 150 mg')
+        page.click(amio_btn); page.wait_for_timeout(300)
+        check('Maximum 2 doses' in page.inner_text(amio_btn), 'adult resus: a third amiodarone dose is not offered')
+        page.click(amio_btn); page.wait_for_timeout(300)
+        amio = [e['text'] for e in page.evaluate("window.__UFC.store.state.events") if 'Amiodarone' in e['text']]
+        check(len(amio) == 2 and '300 mg' in amio[0] and '150 mg' in amio[1], 'adult resus: exactly two amiodarone doses recorded, 300 mg then 150 mg')
 
         # ---- natural-language intake (offline), confirmed before saving
         page.click('[data-act="home"]'); page.click('[data-act="new-case"]')
@@ -355,7 +367,8 @@ def main():
         ds.close()
 
         # ---- VOCABULARIES: tens of thousands of symptoms, signs, history, diagnoses, investigations, drugs, procedures
-        SHOT = '/tmp/claude-0/-home-claude/f628389d-3ddd-592f-b161-98061ccf2e81/scratchpad/'
+        # Screenshots are optional: set UFC_E2E_SHOTS to a directory to keep them.
+        SHOT = os.environ.get('UFC_E2E_SHOTS')
         page.click('[data-act="home"]'); page.click('[data-act="new-case"]'); page.fill('#age', '60'); page.click('[data-act="sex"][data-v="male"]'); page.click('[data-act="intake-submit"]')
         page.click('[data-act="toggle-complaint"][data-key="dyspnea"]'); page.click('[data-act="start-interview"]')
         page.click('[data-tab="history"]')
@@ -368,7 +381,7 @@ def main():
         check(load_ms < 8000, f'vocabulary loads offline on first use ({load_ms:.0f} ms)')
         page.fill('#vxq', 'shortness of breath'); page.wait_for_timeout(250)
         check('Dyspnea' in page.inner_text('#vxres'), 'symptom found by synonym (HPO)')
-        page.screenshot(path=SHOT + 'vocab-symptom.png')
+        if SHOT: page.screenshot(path=os.path.join(SHOT, 'vocab-symptom.png'))
         page.click('#vxres [data-act="vx-add"][data-st="present"] >> nth=0')
         page.fill('#vxq', 'hemoptysis'); page.wait_for_timeout(250)
         page.click('#vxres [data-act="vx-add"][data-st="absent"] >> nth=0')
@@ -384,7 +397,7 @@ def main():
         page.click('[data-act="exam"][data-f="exam.gen.pallor.normal"]')
         page.click('[data-act="vx-open"][data-kind="sign"]'); page.fill('#vxq', 'hepatomegaly'); page.wait_for_timeout(250)
         page.click('#vxres [data-act="vx-add"][data-st="present"] >> nth=0'); page.click('[data-act="close-sheet"]')
-        page.screenshot(path=SHOT + 'exam-general.png', full_page=True)
+        if SHOT: page.screenshot(path=os.path.join(SHOT, 'exam-general.png'), full_page=True)
         # investigations, diagnosis, treatment
         page.click('[data-tab="workup"]')
         page.click('[data-act="vx-open"][data-kind="imaging"]'); page.fill('#vxq', 'computerized tomography chest'); page.wait_for_timeout(250)
@@ -396,7 +409,7 @@ def main():
         page.click('[data-tab="treat"]')
         page.click('[data-act="vx-open"][data-kind="drug"]'); page.fill('#vxq', 'ceftriaxone'); page.wait_for_timeout(250)
         check('Cephalosporin' in page.inner_text('#vxres'), 'drug class shown from RxClass')
-        page.screenshot(path=SHOT + 'vocab-drug.png')
+        if SHOT: page.screenshot(path=os.path.join(SHOT, 'vocab-drug.png'))
         page.click('#vxres [data-act="vx-add"] >> nth=0')
         page.fill('#mf-instr', '2 g IV once daily'); page.click('[data-modal-act="ok"]')
         page.click('[data-act="close-sheet"]')

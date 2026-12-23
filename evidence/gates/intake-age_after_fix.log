@@ -1,0 +1,18 @@
+TAP version 13
+# Subtest: an age in months, weeks or days is not read as years
+ok 1 - an age in months, weeks or days is not read as years
+# Subtest: an age in years is still read, in every form the app accepted before
+ok 2 - an age in years is still read, in every form the app accepted before
+# Subtest: a duration is never read as the age
+ok 3 - a duration is never read as the age
+# Subtest: a toddler dictated in Arabic is dosed as a child
+ok 4 - a toddler dictated in Arabic is dosed as a child
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.16353

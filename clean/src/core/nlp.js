@@ -52,6 +52,53 @@ const COMPLAINT_AS_SYMPTOM = { vomiting: 'sx.vomiting', syncope: 'sx.syncope', f
 const UNIT = { min: 'min', mins: 'min', minute: 'min', minutes: 'min', m: 'min', hour: 'hour', hours: 'hour', hr: 'hour', hrs: 'hour', h: 'hour', day: 'day', days: 'day', d: 'day', week: 'week', weeks: 'week', wk: 'week', wks: 'week',
   'دقيقة': 'min', 'دقائق': 'min', 'ساعة': 'hour', 'ساعات': 'hour', 'يوم': 'day', 'أيام': 'day', 'ايام': 'day', 'أسبوع': 'week', 'اسبوع': 'week', 'أسابيع': 'week' };
 
+// ---------- age ----------
+const AGE_UNIT_YEARS = { month: 1 / 12, week: 1 / 52, day: 1 / 365 };
+const smallAge = (n, unit) => Math.max(0.01, Math.round(n * AGE_UNIT_YEARS[unit] * 100) / 100);
+const ageInRange = (a) => (a >= 0 && a <= 120 ? a : undefined);
+const AR_MONTH = '(?:شهراً|شهرا|شهر|أشهر|اشهر|شهور)';
+const AR_WEEK = '(?:أسبوعاً|أسبوعا|اسبوعا|أسبوع|اسبوع|أسابيع|اسابيع)';
+const AR_DAY = '(?:يوماً|يوما|يوم|أيام|ايام)';
+const AR_YEAR = '(?:سنوات|سنين|سنة|سنه|عاماً|عاما|عام|أعوام|اعوام)';
+const AR_AGE = 'عمره?ا?';
+const AR_YOUNG = '(?:طفلة|طفل|رضيعة|رضيع|مولودة|مولود)';
+const AR_SMALL_AGE = [['month', AR_MONTH], ['week', AR_WEEK], ['day', AR_DAY]]
+  .map(([unit, word]) => [unit, new RegExp(`(?:${AR_AGE}|${AR_YOUNG})\\s*(?:${AR_AGE}\\s*)?(\\d{1,3})\\s*${word}`)]);
+const AR_STATED_YEARS = new RegExp(`${AR_AGE}\\s*(\\d{1,3}(?:\\.\\d)?)(?!\\s*(?:${AR_MONTH}|${AR_WEEK}|${AR_DAY}))`);
+const BARE_YEARS = [/(\d{1,3}(?:\.\d)?)\s*-?\s*(?:years?|yrs?|y)\b/gi, new RegExp(`(\\d{1,3})\\s*${AR_YEAR}`, 'g')];
+const DURATION_BEFORE = /\b(for|since|x|past|last|over|after|during|within|in|of|every)\s*(the\s*|about\s*|around\s*|nearly\s*|almost\s*|more than\s*)?$/;
+const DURATION_BEFORE_AR = /(منذ|من|لمدة|مدة|قبل|خلال|آخر|اخر)\s*(حوالي\s*|تقريبا\s*)?$/;
+const DURATION_AFTER = /^\s*(ago|history|hx|duration|of|back|earlier|before|prior|now)\b/;
+const DURATION_AFTER_AR = /^\s*(مضت|الماضية|فاتت)/;
+
+/**
+ * Age in years from free text, or undefined when the text does not state one.
+ * The age decides adult or child (doses, alert thresholds), so a wrong reading is worse than none:
+ *  - months, weeks and days are converted, never read as years ("عمره 18 شهر" is 1.5, not 18);
+ *  - wording that states an age wins ("55-year-old", "45M", "aged 60", "عمره 45");
+ *  - a bare "N years" counts only when it is not a duration ("for 10 years", "3 years ago", "منذ 5 سنوات").
+ */
+export function parseAge(text) {
+  let m = /(\d{1,3})\s*-?\s*(month|week|day)s?\s*-?\s*old\b/i.exec(text);
+  if (m) return smallAge(Number(m[1]), m[2].toLowerCase());
+  for (const [unit, re] of AR_SMALL_AGE) { m = re.exec(text); if (m) return smallAge(Number(m[1]), unit); }
+
+  m = /(\d{1,3}(?:\.\d)?)\s*-?\s*(?:years?|yrs?|y)\s*-?\s*old\b/i.exec(text) || /(\d{1,3}(?:\.\d)?)\s*(?:years?|yrs?)\s+of\s+age\b/i.exec(text)
+    || /(\d{1,3}(?:\.\d)?)\s*(?:years?|yrs?|y)\/o\b/i.exec(text) || /\b(\d{1,3})\s*(?:yo|y\/o)\b/i.exec(text) || /\baged?\s*:?\s*(\d{1,3})\b/i.exec(text)
+    || /\b(\d{1,3})\s?[MF]\b/.exec(text) || AR_STATED_YEARS.exec(text);
+  if (m) return ageInRange(Number(m[1]));
+
+  for (const re of BARE_YEARS) {
+    for (const hit of text.matchAll(re)) {
+      const before = text.slice(Math.max(0, hit.index - 20), hit.index).toLowerCase();
+      const after = text.slice(hit.index + hit[0].length, hit.index + hit[0].length + 12).toLowerCase();
+      const duration = DURATION_BEFORE.test(before) || DURATION_BEFORE_AR.test(before) || DURATION_AFTER.test(after) || DURATION_AFTER_AR.test(after);
+      if (!duration) return ageInRange(Number(hit[1]));
+    }
+  }
+  return undefined;
+}
+
 /**
  * @returns {{ age?:number, sex?:'male'|'female', complaints:string[], facts:Record<string, any> }}
  */
@@ -62,9 +109,8 @@ export function parseIntake(raw, pack) {
   if (!text) return out;
 
   // ---- age
-  const ageM = /(\d{1,3}(?:\.\d)?)\s*(?:-|\s)?(?:years?|yrs?|y)(?:[-\s]?old|\/o)?\b/i.exec(text) || /\b(\d{1,3})\s*(?:yo|y\/o)\b/i.exec(text)
-    || /\b(\d{1,3})\s?([MF])\b/.exec(text) || /(\d{1,3})\s*(?:سنة|سنه|عام|عاما|عاماً)/.exec(text) || /عمره?ا?\s*(\d{1,3})/.exec(text);
-  if (ageM) { const a = Number(ageM[1]); if (a >= 0 && a <= 120) out.age = a; }
+  const age = parseAge(text);
+  if (age !== undefined) out.age = age;
 
   // ---- sex
   const mf = /\b\d{1,3}\s?([MF])\b/.exec(text);

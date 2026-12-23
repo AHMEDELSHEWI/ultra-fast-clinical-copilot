@@ -16,7 +16,7 @@ import { relevantScores, evaluateById, nextScoreInput, pendingHistoryInputs, ask
 import { scoreText } from '../core/scoreEngine.js';
 import { suggestInvestigations, invKey } from '../core/investigations.js';
 import { DRUGS, DRUG_BY_ID, DRUG_REVIEW } from '../content/drugs.js';
-import { calcDose, medContext, safetyChecks, suggestMeds, administered } from '../core/meds.js';
+import { calcDose, medContext, safetyChecks, suggestMeds, administered, arrestDose, arrestMaxDoses, ARREST_USES } from '../core/meds.js';
 import { OUTPUTS, icdSuggestions, suggestedSpecialties } from '../core/outputs.js';
 import { parseIntake } from '../core/nlp.js';
 import { autoPlan, approvePlan, skipKey, orderMed } from '../core/autoplan.js';
@@ -941,22 +941,12 @@ function resusCtx() {
   if (ctx.child === null) { const p = store.getFact('resus.population'); if (p) ctx.child = p === 'child'; }
   return ctx;
 }
-function resusDose(drugId, useAdult, useChild, which = 1) {
+function resusDose(drugId, which = 1) {
   const ctx = resusCtx();
   if (ctx.child === null) return { ok: false, reason: ui.lang === 'ar' ? 'اختر بالغ أو طفل' : 'Select adult or child' };
-  const drug = DRUG_BY_ID[drugId];
-  const use = drug.uses.find((u) => u.id === (ctx.child ? useChild : useAdult));
-  if (!ctx.child && which > 1 && use.second) {
-    if (use.second.fixed !== undefined) return { ok: true, amount: use.second.fixed, unit: use.second.unit, text: `${use.second.fixed} ${use.second.unit} ${use.route}` };
-    const r2 = calcDose({ ...use, dose: use.second, freq: 'subsequent dose' }, ctx);
-    return r2.ok ? { ...r2, text: r2.text.replace(/\.$/, '') } : r2;
-  }
-  if (ctx.child && drugId === 'amiodarone' && which > 1) {
-    const r = calcDose(use, ctx); if (!r.ok) return r;
-    const amt = Math.min(r.amount, 150); return { ok: true, amount: amt, unit: 'mg', text: `${+amt.toFixed(2)} mg ${use.route} (subsequent dose, max 150 mg)` };
-  }
-  const r = calcDose(use, ctx);
-  return r.ok ? { ...r, text: r.text.replace(/\.$/, '') } : r;
+  const r = arrestDose(drugId, ctx, which);
+  if (!r.ok && r.limitReached && ui.lang === 'ar') return { ...r, reason: `تم إعطاء الحد الأقصى: ${arrestMaxDoses(drugId, ctx.child)} جرعات` };
+  return r;
 }
 function shockGuide() {
   const ctx = resusCtx();
@@ -981,11 +971,11 @@ function resusView() {
       ${popSeg}${pop === 'child' && typeof ctx.weight !== 'number' ? `<button class="btn block" data-act="vital" data-k="weight">${icon('user')}${esc(t('weight'))}</button>` : ''}
       <button class="btn danger block" style="min-height:84px;font-size:1.3rem" data-act="resus" data-kind="start" ${pop ? '' : 'disabled'}>${icon('zap')}${esc(ui.lang === 'ar' ? 'بدء الإنعاش (CPR)' : 'START CPR')}</button>${quality}</div></main>`;
   }
-  const epi = resusDose('epinephrine', 'arrest', 'arrest_ped');
+  const epi = resusDose('epinephrine');
   const amioN = resusEvents().filter((e) => e.data?.drug === 'amiodarone').length;
-  const amio = resusDose('amiodarone', 'vf', 'vf_ped', amioN + 1);
+  const amio = resusDose('amiodarone', amioN + 1);
   const lidoN = resusEvents().filter((e) => e.data?.drug === 'lidocaine').length;
-  const lido = resusDose('lidocaine', 'vf', 'vf_ped', lidoN + 1);
+  const lido = resusDose('lidocaine', lidoN + 1);
   const shocks = resusEvents().filter((e) => e.data?.kind === 'shock').length;
   const big = (act, kind, label, sub, cls = '') => `<button class="opt ${cls}" style="flex-direction:column;min-height:92px" data-act="${act}" data-kind="${kind}" ${ended ? 'disabled' : ''}><span>${esc(label)}</span>${sub ? `<span class="tiny">${esc(sub)}</span>` : ''}</button>`;
   const causes = HS_TS.map(([k, l]) => `<button class="opt ${store.getFact(`resus.cause.${k}`) ? 'on' : ''}" style="min-height:48px;font-size:.84rem" data-act="resus-cause" data-k="${k}" data-l="${esc(l)}">${esc(l)}</button>`).join('');
@@ -1708,11 +1698,10 @@ const handlers = {
     store.addEvent({ type: 'resus', text: TXT[d.kind], data: { kind: d.kind } });
   },
   'resus-drug': async (d) => {
-    const map = { epinephrine: ['arrest', 'arrest_ped'], amiodarone: ['vf', 'vf_ped'], lidocaine: ['vf', 'vf_ped'] }[d.kind];
+    const map = ARREST_USES[d.kind];
     const n = resusEvents().filter((e) => e.data?.drug === d.kind).length + 1;
-    const dose = resusDose(d.kind, map[0], map[1], n);
+    const dose = resusDose(d.kind, n);
     if (!dose.ok) { toast(dose.reason, true); return; }
-    if (d.kind === 'amiodarone' && resusCtx().child && n > 3) { toast('Maximum 3 doses (2025 AHA PALS).', true); return; }
     const drugU = DRUG_BY_ID[d.kind].uses.find((u) => u.id === (resusCtx().child ? map[1] : map[0]));
     const shown = typeof dose.amount === 'number' ? `${+dose.amount.toFixed(3)} ${dose.unit} ${drugU.route}` : dose.text.split(',')[0];
     store.addEvent({ type: 'resus', text: `${DRUG_BY_ID[d.kind].name} ${shown} given (dose ${n}).`, data: { kind: 'drug', drug: d.kind, amount: dose.amount, unit: dose.unit } });
