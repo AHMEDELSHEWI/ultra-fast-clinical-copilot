@@ -1,0 +1,116 @@
+TAP version 13
+# Subtest: a single weight-based dose is never shown rounded by more than 1%
+not ok 1 - a single weight-based dose is never shown rounded by more than 1%
+  location: '/home/user/ufc-work/clean/tests/dose-precision.test.mjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    1068 dose(s) shown wrongly; first five listed
+    + actual - expected
+    
+    + [
+    +   'epinephrine/arrest_ped at 0.4 kg: source gives 0.004 mg, shown "0 mg IV/IO"',
+    +   'epinephrine/arrest_ped at 0.5 kg: source gives 0.005 mg, shown "0.01 mg IV/IO"',
+    +   'epinephrine/arrest_ped at 0.6 kg: source gives 0.006 mg, shown "0.01 mg IV/IO"',
+    +   'epinephrine/arrest_ped at 0.7 kg: source gives 0.006999999999999999 mg, shown "0.01 mg IV/IO"',
+    +   'epinephrine/arrest_ped at 0.8 kg: source gives 0.008 mg, shown "0.01 mg IV/IO"'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'epinephrine/arrest_ped at 0.4 kg: source gives 0.004 mg, shown "0 mg IV/IO"'
+    1: 'epinephrine/arrest_ped at 0.5 kg: source gives 0.005 mg, shown "0.01 mg IV/IO"'
+    2: 'epinephrine/arrest_ped at 0.6 kg: source gives 0.006 mg, shown "0.01 mg IV/IO"'
+    3: 'epinephrine/arrest_ped at 0.7 kg: source gives 0.006999999999999999 mg, shown "0.01 mg IV/IO"'
+    4: 'epinephrine/arrest_ped at 0.8 kg: source gives 0.008 mg, shown "0.01 mg IV/IO"'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/dose-precision.test.mjs:30:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+# Subtest: a weight-based dose range is never shown rounded by more than 1%
+ok 2 - a weight-based dose range is never shown rounded by more than 1%
+# Subtest: the arithmetic line shown with the dose is true
+not ok 3 - the arithmetic line shown with the dose is true
+  location: '/home/user/ufc-work/clean/tests/dose-precision.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    1105 false equation(s); first five listed
+    + actual - expected
+    
+    + [
+    +   'epinephrine/arrest_ped: "0.01 mg/kg × 0.4 kg = 0 mg"',
+    +   'epinephrine/arrest_ped: "0.01 mg/kg × 0.5 kg = 0.01 mg"',
+    +   'epinephrine/arrest_ped: "0.01 mg/kg × 0.6 kg = 0.01 mg"',
+    +   'epinephrine/arrest_ped: "0.01 mg/kg × 0.7 kg = 0.01 mg"',
+    +   'epinephrine/arrest_ped: "0.01 mg/kg × 0.8 kg = 0.01 mg"'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'epinephrine/arrest_ped: "0.01 mg/kg × 0.4 kg = 0 mg"'
+    1: 'epinephrine/arrest_ped: "0.01 mg/kg × 0.5 kg = 0.01 mg"'
+    2: 'epinephrine/arrest_ped: "0.01 mg/kg × 0.6 kg = 0.01 mg"'
+    3: 'epinephrine/arrest_ped: "0.01 mg/kg × 0.7 kg = 0.01 mg"'
+    4: 'epinephrine/arrest_ped: "0.01 mg/kg × 0.8 kg = 0.01 mg"'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/dose-precision.test.mjs:61:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: epinephrine 0.01 mg/kg for small infants, worked by hand
+not ok 4 - epinephrine 0.01 mg/kg for small infants, worked by hand
+  location: '/home/user/ufc-work/clean/tests/dose-precision.test.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: '0.4 kg: expected 0.004 mg, shown "0 mg IV/IO"'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/dose-precision.test.mjs:70:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: no accepted weight is shown a dose of zero
+not ok 5 - no accepted weight is shown a dose of zero
+  location: '/home/user/ufc-work/clean/tests/dose-precision.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: 'epinephrine/arrest_ped at 0.4 kg: "0 mg IV/IO"'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/dose-precision.test.mjs:80:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.920244

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: a single weight-based dose is never shown rounded by more than 1%
+ok 1 - a single weight-based dose is never shown rounded by more than 1%
+# Subtest: a weight-based dose range is never shown rounded by more than 1%
+ok 2 - a weight-based dose range is never shown rounded by more than 1%
+# Subtest: the arithmetic line shown with the dose is true
+ok 3 - the arithmetic line shown with the dose is true
+# Subtest: epinephrine 0.01 mg/kg for small infants, worked by hand
+ok 4 - epinephrine 0.01 mg/kg for small infants, worked by hand
+# Subtest: no accepted weight is shown a dose of zero
+ok 5 - no accepted weight is shown a dose of zero
+# Subtest: the arithmetic line shows the weight exactly as entered
+ok 6 - the arithmetic line shows the weight exactly as entered
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108.76082

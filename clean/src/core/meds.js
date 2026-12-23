@@ -6,11 +6,18 @@ import { investigationValues } from './investigations.js';
 import { crcl } from './calculators.js';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+/**
+ * A dose as text. Display rounding must not change the dose: three significant figures below 100,
+ * whole units from 100 up, so the number shown is within 0.5% of dose-per-kg × weight.
+ * (Two decimal places turned 0.016 mg into 0.02 mg and 0.004 mg into 0 mg for small infants.)
+ */
 const fmt = (v) => {
   if (!isNum(v)) return '';
-  const r = Math.round(v * 100) / 100;
-  return Number.isInteger(r) ? String(r) : String(r);
+  return String(Math.abs(v) >= 100 ? Math.round(v) : Number(v.toPrecision(3)));
 };
+
+/** The weight exactly as the clinician entered it: the arithmetic line must not show a different weight. */
+const asEntered = (v) => String(v);
 
 /** Patient context relevant to dosing and safety. */
 export function medContext(store) {
@@ -66,14 +73,14 @@ export function calcDose(use, ctx) {
     if (isNum(d.max) && raw > d.max) { note = ` (capped at maximum ${fmt(d.max)} ${d.unit})`; raw = d.max; }
     if (isNum(d.min) && raw < d.min) { note = ` (raised to minimum ${fmt(d.min)} ${d.unit})`; raw = d.min; }
     const conc = use.conc ? ` Concentration ${use.conc}.` : '';
-    const calc = `${fmt(d.perKg)} ${d.unit}/kg × ${fmt(ctx.weight)} kg = ${fmt(d.perKg * ctx.weight)} ${d.unit}${note}`;
+    const calc = `${fmt(d.perKg)} ${d.unit}/kg × ${asEntered(ctx.weight)} kg = ${fmt(d.perKg * ctx.weight)} ${d.unit}${note}`;
     return { ok: true, amount: raw, unit: d.unit, calc, text: `${use.atLeast ? 'At least ' : ''}${fmt(raw)} ${d.unit}${route}${freq}.${conc}` };
   }
   if (d.perKgRange) {
     let lo = d.perKgRange[0] * ctx.weight; let hi = d.perKgRange[1] * ctx.weight;
     let note = '';
     if (isNum(d.max)) { if (hi > d.max) { hi = d.max; note = ` (capped at maximum ${fmt(d.max)} ${d.unit})`; } if (lo > d.max) lo = d.max; }
-    const calc = `${fmt(d.perKgRange[0])}–${fmt(d.perKgRange[1])} ${d.unit}/kg × ${fmt(ctx.weight)} kg${note}`;
+    const calc = `${fmt(d.perKgRange[0])}–${fmt(d.perKgRange[1])} ${d.unit}/kg × ${asEntered(ctx.weight)} kg${note}`;
     return { ok: true, unit: d.unit, calc, text: `${fmt(lo)}–${fmt(hi)} ${d.unit}${route}${freq}.` };
   }
   return { ok: false, needs: [], reason: 'Dose format not recognised.' };
