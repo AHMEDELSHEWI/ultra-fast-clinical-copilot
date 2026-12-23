@@ -25,11 +25,16 @@ export function deriveAlerts(values) {
   }
 
   const map = calcMap(sbp, dbp);
+  // Judge the calculated value, not the rounded one: 94/50 is a MAP of 64.7, which rounds to 65.
+  const mapExact = map === null ? null : (sbp + 2 * dbp) / 3;
   if (typeof sbp === 'number' && sbp <= 90) {
     out.push({ id: 'hypotension', level: 'danger', text: `Hypotension: SBP ${sbp} mmHg (90 or below).`, basis: 'Commonly used adult threshold; confirm against local protocol.' });
   }
-  if (map !== null && map < 65) {
-    out.push({ id: 'low-map', level: 'danger', text: `Low MAP: ${map} mmHg (below 65).`, basis: 'Commonly used adult threshold; confirm against local protocol.' });
+  if (mapExact !== null && mapExact < 65) {
+    // Show the value that was judged: 64.7, never "65 mmHg (below 65)".
+    const oneDecimal = Math.round(mapExact * 10) / 10;
+    const shown = map < 65 ? map : oneDecimal < 65 ? oneDecimal : Math.floor(mapExact * 10) / 10;
+    out.push({ id: 'low-map', level: 'danger', text: `Low MAP: ${shown} mmHg (below 65).`, basis: 'Commonly used adult threshold; confirm against local protocol.' });
   }
   const si = calcShockIndex(hr, sbp);
   if (si !== null) {

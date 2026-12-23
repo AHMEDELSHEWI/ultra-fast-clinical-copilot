@@ -314,10 +314,11 @@ function parsePreviewHtml(text) {
   if (p.sex) items.push(['sex', t('sex'), t(p.sex)]);
   for (const c of p.complaints) items.push([`c:${c}`, ar ? 'شكوى' : 'Complaint', L(complaintByKey(c)?.label) || c]);
   for (const [k, v] of Object.entries(p.facts)) items.push([`f:${k}`, detLabel(k), detVal(k, v)]);
-  if (!items.length) return `<p class="muted">${esc(ar ? 'لم يُفهم شيء بعد — تابع الكلام.' : 'Nothing recognised yet — keep going.')}</p>`;
+  const rejected = p.rejected.length ? `<p class="tiny" style="margin-top:6px;color:var(--danger,#b42318)">${esc(ar ? 'لم تُحفظ (خارج الحدود المعقولة — أدخلها يدويًا): ' : 'Not saved (outside the plausible range — enter by hand): ')}${esc(p.rejected.map((r) => `${detLabel(r.key)} ${r.value}`).join(', '))}</p>` : '';
+  if (!items.length) return `<p class="muted">${esc(ar ? 'لم يُفهم شيء بعد — تابع الكلام.' : 'Nothing recognised yet — keep going.')}</p>${rejected}`;
   // Each item is a toggle: the clinician removes anything wrong; "Build the record" saves only the ticked items.
   return `<div class="understood">${items.map(([key, k, v]) => `<button type="button" class="u ${off[key] ? 'off' : ''}" data-act="u-toggle" data-k="${esc(key)}" aria-pressed="${!off[key]}"><small>${esc(k)}</small><b>${esc(v)}</b>${icon(off[key] ? 'plus' : 'x', { size: 14 })}</button>`).join('')}</div>
-    <p class="tiny" style="margin-top:6px">${esc(ar ? 'اضغط على أي عنصر خاطئ لحذفه — يُحفظ الباقي عند «ابنِ الملف».' : 'Tap anything wrong to remove it — the rest is saved when you build the record.')}</p>`;
+    <p class="tiny" style="margin-top:6px">${esc(ar ? 'اضغط على أي عنصر خاطئ لحذفه — يُحفظ الباقي عند «ابنِ الملف».' : 'Tap anything wrong to remove it — the rest is saved when you build the record.')}</p>${rejected}`;
 }
 
 /** Manual age/sex box: open until the spoken/typed text already gives both (then it folds away). */
@@ -564,10 +565,17 @@ function examSystemHtml(sys) {
 // which must be documented individually. The clinician sees every statement and unticks anything not examined.
 const NO_BULK_NORMAL = new Set(['gu']);
 const NO_BULK_GROUP = new Set(['pr']);
+/** Something on record says the patient is not alert: a GCS below 15, or new confusion. */
+function notAlertOnRecord() {
+  const g = ['gcs.e', 'gcs.v', 'gcs.m'].map((k) => store.getFact(k));
+  const total = g.every((v) => typeof v === 'number') ? g[0] + g[1] + g[2] : null;
+  return (total !== null && total < 15) || store.getFact('exam.new_confusion') === 'yes';
+}
 function normalCandidates(sys) {
   if (NO_BULK_NORMAL.has(sys.key)) return [];
   return sys.groups.filter((g) => !NO_BULK_GROUP.has(g.id) && (g.fact
-    ? store.getFact(g.fact) === undefined && FACTS[g.fact]?.options?.some((o) => o.v === 'A')
+    // "Alert" is not offered as a normal finding when the record already says otherwise.
+    ? store.getFact(g.fact) === undefined && FACTS[g.fact]?.options?.some((o) => o.v === 'A') && !(g.fact === 'exam.acvpu' && notAlertOnRecord())
     : g.options.some((o) => o.normal) && !g.options.some(optOn)));
 }
 function normalLabel(g) {

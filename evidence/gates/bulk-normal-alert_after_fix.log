@@ -1,0 +1,5 @@
+PASS  all-normal lists 13 general statements for review before recording
+PASS  all-normal does not offer "Alert" when the recorded GCS is 13
+PASS  all-normal still lists the other general statements
+PASS  recording normal findings does not write "Alert" over a GCS of 13
+All e2e checks passed

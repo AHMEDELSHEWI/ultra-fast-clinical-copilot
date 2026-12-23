@@ -43,7 +43,7 @@ test('Arabic intake', () => {
 });
 
 test('nothing is invented from empty or unrelated text', () => {
-  assert.deepEqual(parseIntake('', pack), { complaints: [], facts: {} });
+  assert.deepEqual(parseIntake('', pack), { complaints: [], facts: {}, rejected: [] });
   const r = parseIntake('patient brought by family', pack);
   assert.deepEqual(r.complaints, []); assert.deepEqual(r.facts, {}); assert.equal(r.age, undefined);
 });

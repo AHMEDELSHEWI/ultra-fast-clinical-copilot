@@ -1,0 +1,5 @@
+PASS  all-normal lists 13 general statements for review before recording
+FAIL  all-normal does not offer "Alert" when the recorded GCS is 13
+PASS  all-normal still lists the other general statements
+FAIL  recording normal findings does not write "Alert" over a GCS of 13
+# browser test run against the code before the guard in normalCandidates(); exit status non-zero

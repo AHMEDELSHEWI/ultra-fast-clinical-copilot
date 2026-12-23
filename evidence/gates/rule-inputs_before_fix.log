@@ -1,0 +1,147 @@
+TAP version 13
+# Subtest: Ottawa SAH Rule: neck pain without stiffness is a positive criterion (NAV-02)
+not ok 1 - Ottawa SAH Rule: neck pain without stiffness is a positive criterion (NAV-02)
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /positive/. Input:
+    
+    'negative'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'negative'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:21:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+# Subtest: Ottawa SAH Rule: neck pain is asked before the rule can be negative
+not ok 2 - Ottawa SAH Rule: neck pain is asked before the rule can be negative
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:26:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+# Subtest: the neck pain question exists in English and Arabic
+not ok 3 - the neck pain question exists in English and Arabic
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:34:1'
+  failureType: 'testCodeFailure'
+  error: 'sx.neck_pain is a known fact'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:36:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: EDACS: pain to the right arm, both arms or a shoulder can be entered (edacs-radiation-options)
+not ok 4 - EDACS: pain to the right arm, both arms or a shoulder can be entered (edacs-radiation-options)
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:47:1'
+  failureType: 'testCodeFailure'
+  error: 'the radiation question offers "right_arm"'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:48:78)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: EDACS: every arm or shoulder answer scores 5, back and none score 0
+not ok 5 - EDACS: every arm or shoulder answer scores 5, back and none score 0
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    shoulder
+    
+    0 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:55:78)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: EDACS scores no radiation answer that the question cannot give
+not ok 6 - EDACS scores no radiation answer that the question cannot give
+  location: '/home/user/ufc-work/clean/tests/rule-inputs.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    -   'both_arms',
+        'jaw',
+        'left_arm',
+    -   'right_arm',
+    -   'shoulder'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'both_arms'
+    1: 'jaw'
+    2: 'left_arm'
+    3: 'right_arm'
+    4: 'shoulder'
+  actual:
+    0: 'jaw'
+    1: 'left_arm'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/rule-inputs.test.mjs:63:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: open decision EDACS-JAW: jaw / neck radiation scores 5 although the published item names arm or shoulder only
+ok 7 - open decision EDACS-JAW: jaw / neck radiation scores 5 although the published item names arm or shoulder only
+1..7
+# tests 7
+# suites 0
+# pass 1
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71.627209

@@ -57,6 +57,8 @@ export const FACTS = Object.freeze({
   'hx.headache.thunderclap': yn('sx', 'Was it instantly peaking (thunderclap)?', 'هل كان في أقصى شدته فوراً (صاعقي)؟', 'thunderclap onset'),
   'hx.headache.exertion': yn('sx', 'Did it start during exertion?', 'هل بدأ أثناء مجهود؟', 'onset during exertion'),
   'hx.headache.witnessed_loc': yn('sx', 'Witnessed loss of consciousness?', 'فقدان وعي بشهادة أحد؟', 'witnessed loss of consciousness'),
+  // Ottawa SAH Rule criterion is "neck pain or stiffness": stiffness is asked in the interview, pain here.
+  'sx.neck_pain': yn('sx', 'Neck pain?', 'هل يوجد ألم في الرقبة؟', 'neck pain'),
   'hx.amnesia_30min': yn('sx', 'Amnesia for 30 minutes or more before the impact?', 'فقدان ذاكرة 30 دقيقة أو أكثر قبل الإصابة؟', 'retrograde amnesia of 30 minutes or more'),
   'hx.dangerous_mechanism': yn('sx', 'Dangerous mechanism (pedestrian struck, ejected, fall from more than 1 m or 5 stairs)?', 'آلية خطرة (صدم مشاة، قذف من مركبة، سقوط أكثر من متر أو 5 درجات)؟', 'dangerous mechanism of injury'),
 

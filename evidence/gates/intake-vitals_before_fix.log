@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: plausible vital signs in free text are kept
+ok 1 - plausible vital signs in free text are kept
+# Subtest: implausible vital signs in free text are not stored, and the clinician is told
+not ok 2 - implausible vital signs in free text are not stored, and the clinician is told
+  location: '/home/user/ufc-work/clean/tests/intake-vitals.test.mjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'vitals.sbp',
+    +   'vitals.dbp',
+    +   'vitals.hr',
+    +   'vitals.rr',
+    +   'vitals.spo2',
+    +   'vitals.temp'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'vitals.sbp'
+    1: 'vitals.dbp'
+    2: 'vitals.hr'
+    3: 'vitals.rr'
+    4: 'vitals.spo2'
+    5: 'vitals.temp'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/intake-vitals.test.mjs:19:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+# Subtest: a blood pressure is kept or dropped as a pair
+not ok 3 - a blood pressure is kept or dropped as a pair
+  location: '/home/user/ufc-work/clean/tests/intake-vitals.test.mjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + {
+    +   'vitals.dbp': 80,
+    +   'vitals.sbp': 400
+    + }
+    - {}
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    vitals.sbp: 400
+    vitals.dbp: 80
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/intake-vitals.test.mjs:26:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: troponin T is not a temperature
+not ok 4 - troponin T is not a temperature
+  location: '/home/user/ufc-work/clean/tests/intake-vitals.test.mjs:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + {
+    +   'vitals.temp': 45
+    + }
+    - {}
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    vitals.temp: 45
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/intake-vitals.test.mjs:31:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: nothing rejected means an empty list
+not ok 5 - nothing rejected means an empty list
+  location: '/home/user/ufc-work/clean/tests/intake-vitals.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    
+    undefined !== []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/intake-vitals.test.mjs:37:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.188086

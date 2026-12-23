@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: NEWS2: not alert when either the GCS or the ACVPU record says so (F2)
+not ok 1 - NEWS2: not alert when either the GCS or the ACVPU record says so (F2)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    a GCS of 9 is not alert whatever ACVPU says
+    
+    0 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:21:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+# Subtest: NEWS2 and qSOFA: new confusion recorded in the neurological examination counts (F3)
+not ok 2 - NEWS2 and qSOFA: new confusion recorded in the neurological examination counts (F3)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:29:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+# Subtest: qSOFA: any GCS below 15 is altered mentation, even with ACVPU "Alert" (F2)
+not ok 3 - qSOFA: any GCS below 15 is altered mentation, even with ACVPU "Alert" (F2)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:38:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: an alert patient still scores 0, and nothing recorded still asks
+ok 4 - an alert patient still scores 0, and nothing recorded still asks
+# Subtest: Ottawa SAH Rule never returns "negative" for a patient who is not alert (NAV-01)
+not ok 5 - Ottawa SAH Rule never returns "negative" for a patient who is not alert (NAV-01)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"gcs.e":3,"gcs.v":4,"gcs.m":6}
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:57:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: Ottawa SAH Rule asks about alertness before it can be negative, and works as before once alert
+not ok 6 - Ottawa SAH Rule asks about alertness before it can be negative, and works as before once alert
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:65:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: Canadian CT Head Rule never clears a patient whose recorded GCS is below 15 (NAV-06)
+not ok 7 - Canadian CT Head Rule never clears a patient whose recorded GCS is below 15 (NAV-06)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /not required/. Input:
+    
+    'CT not required by the rule'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'CT not required by the rule'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:82:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: low MAP is judged on the calculated value, not the rounded one (NAV-16)
+not ok 8 - low MAP is judged on the calculated value, not the rounded one (NAV-16)
+  location: '/home/user/ufc-work/clean/tests/alertness.test.mjs:90:1'
+  failureType: 'testCodeFailure'
+  error: '94/50 is a MAP of 64.7'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/ufc-work/clean/tests/alertness.test.mjs:92:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.584266

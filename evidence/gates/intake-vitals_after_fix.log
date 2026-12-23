@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: plausible vital signs in free text are kept
+ok 1 - plausible vital signs in free text are kept
+# Subtest: implausible vital signs in free text are not stored, and the clinician is told
+ok 2 - implausible vital signs in free text are not stored, and the clinician is told
+# Subtest: a blood pressure is kept or dropped as a pair
+ok 3 - a blood pressure is kept or dropped as a pair
+# Subtest: troponin T is not a temperature
+ok 4 - troponin T is not a temperature
+# Subtest: nothing rejected means an empty list
+ok 5 - nothing rejected means an empty list
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.000614

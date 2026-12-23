@@ -286,6 +286,17 @@ def main():
         amio = [e['text'] for e in page.evaluate("window.__UFC.store.state.events") if 'Amiodarone' in e['text']]
         check(len(amio) == 2 and '300 mg' in amio[0] and '150 mg' in amio[1], 'adult resus: exactly two amiodarone doses recorded, 300 mg then 150 mg')
 
+        # ---- 'All normal' never offers "Alert" for a patient whose recorded GCS is below 15
+        page.click('[data-act="home"]'); page.click('[data-act="new-case"]'); page.fill('#age', '60'); page.click('[data-act="sex"][data-v="male"]'); page.click('[data-act="intake-submit"]')
+        page.click('[data-act="toggle-complaint"][data-key="headache"]'); page.click('[data-act="start-interview"]')
+        page.click('[data-tab="exam"]')
+        page.click('[data-act="gcs"][data-k="e"][data-v="3"]'); page.click('[data-act="gcs"][data-k="v"][data-v="4"]'); page.click('[data-act="gcs"][data-k="m"][data-v="6"]')
+        page.click('[data-act="exam-normal"][data-sys="gen"]')
+        check(page.query_selector('#modal input[name="g-consciousness"]') is None, 'all-normal does not offer "Alert" when the recorded GCS is 13')
+        check(page.query_selector('#modal input[name="g-nodes"]') is not None, 'all-normal still lists the other general statements')
+        page.click('#modal [data-modal-act="ok"]')
+        check(page.evaluate("window.__UFC.store.getFact('exam.acvpu')") is None, 'recording normal findings does not write "Alert" over a GCS of 13')
+
         # ---- natural-language intake (offline), confirmed before saving
         page.click('[data-act="home"]'); page.click('[data-act="new-case"]')
         page.fill('#text', '55-year-old male diabetic and hypertensive with crushing central chest pain for 30 minutes, sweating and nauseated.')

@@ -1,6 +1,6 @@
 {
  "id": "ufc-content",
- "version": "2026.10.1-beta.1",
+ "version": "2026.10.1-beta.2",
  "reviewStatus": "DRAFT — pending consultant clinical review. Doses only where verified against cited sources; all other clinical text requires sign-off (see REVIEW.md).",
  "complaints": [
   {
@@ -388,6 +388,24 @@
      "en": "Left arm",
      "ar": "الذراع الأيسر",
      "doc": "radiating to the left arm"
+    },
+    {
+     "v": "right_arm",
+     "en": "Right arm",
+     "ar": "الذراع الأيمن",
+     "doc": "radiating to the right arm"
+    },
+    {
+     "v": "both_arms",
+     "en": "Both arms",
+     "ar": "الذراعان",
+     "doc": "radiating to both arms"
+    },
+    {
+     "v": "shoulder",
+     "en": "Shoulder",
+     "ar": "الكتف",
+     "doc": "radiating to the shoulder"
     },
     {
      "v": "jaw",

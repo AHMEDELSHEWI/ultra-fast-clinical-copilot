@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: NEWS2: not alert when either the GCS or the ACVPU record says so (F2)
+ok 1 - NEWS2: not alert when either the GCS or the ACVPU record says so (F2)
+# Subtest: NEWS2 and qSOFA: new confusion recorded in the neurological examination counts (F3)
+ok 2 - NEWS2 and qSOFA: new confusion recorded in the neurological examination counts (F3)
+# Subtest: qSOFA: any GCS below 15 is altered mentation, even with ACVPU "Alert" (F2)
+ok 3 - qSOFA: any GCS below 15 is altered mentation, even with ACVPU "Alert" (F2)
+# Subtest: an alert patient still scores 0, and nothing recorded still asks
+ok 4 - an alert patient still scores 0, and nothing recorded still asks
+# Subtest: Ottawa SAH Rule never returns "negative" for a patient who is not alert (NAV-01)
+ok 5 - Ottawa SAH Rule never returns "negative" for a patient who is not alert (NAV-01)
+# Subtest: Ottawa SAH Rule asks about alertness before it can be negative, and works as before once alert
+ok 6 - Ottawa SAH Rule asks about alertness before it can be negative, and works as before once alert
+# Subtest: Canadian CT Head Rule never clears a patient whose recorded GCS is below 15 (NAV-06)
+ok 7 - Canadian CT Head Rule never clears a patient whose recorded GCS is below 15 (NAV-06)
+# Subtest: low MAP is judged on the calculated value, not the rounded one (NAV-16)
+ok 8 - low MAP is judged on the calculated value, not the rounded one (NAV-16)
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.357597

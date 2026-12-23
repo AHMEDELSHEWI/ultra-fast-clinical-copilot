@@ -1,0 +1,24 @@
+TAP version 13
+# Subtest: Ottawa SAH Rule: neck pain without stiffness is a positive criterion (NAV-02)
+ok 1 - Ottawa SAH Rule: neck pain without stiffness is a positive criterion (NAV-02)
+# Subtest: Ottawa SAH Rule: neck pain is asked before the rule can be negative
+ok 2 - Ottawa SAH Rule: neck pain is asked before the rule can be negative
+# Subtest: the neck pain question exists in English and Arabic
+ok 3 - the neck pain question exists in English and Arabic
+# Subtest: EDACS: pain to the right arm, both arms or a shoulder can be entered (edacs-radiation-options)
+ok 4 - EDACS: pain to the right arm, both arms or a shoulder can be entered (edacs-radiation-options)
+# Subtest: EDACS: every arm or shoulder answer scores 5, back and none score 0
+ok 5 - EDACS: every arm or shoulder answer scores 5, back and none score 0
+# Subtest: EDACS scores no radiation answer that the question cannot give
+ok 6 - EDACS scores no radiation answer that the question cannot give
+# Subtest: open decision EDACS-JAW: jaw / neck radiation scores 5 although the published item names arm or shoulder only
+ok 7 - open decision EDACS-JAW: jaw / neck radiation scores 5 although the published item names arm or shoulder only
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.788572

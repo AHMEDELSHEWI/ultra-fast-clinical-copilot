@@ -15,13 +15,19 @@ function gcsTotal(ctx) {
   return isNum(e) && isNum(v) && isNum(m) ? e + v + m : null;
 }
 
-/** Alert vs not alert: GCS 15 means alert; otherwise ACVPU. */
+/**
+ * Alert or not, from every record of it together. The patient is NOT alert when any one says so:
+ * an ACVPU other than A, a GCS below 15, or new confusion ticked in the neurological examination.
+ * (NEWS2 scores C, V, P and U alike; qSOFA counts any GCS below 15.) Two records that disagree
+ * are resolved toward "not alert": an "Alert" tick must not hide a GCS of 9.
+ */
 function consciousness(ctx) {
   const g = gcsTotal(ctx);
-  if (g === 15) return { ok: true, value: 'A' };
   const r = fact(ctx, 'exam.acvpu');
-  if (r.ok) return r;
+  if (r.ok && r.value !== 'A') return r;
   if (g !== null && g < 15) return { ok: true, value: 'reduced' };
+  if (ctx.values['exam.new_confusion'] === 'yes') return { ok: true, value: 'C' };
+  if (g === 15 || r.ok) return { ok: true, value: 'A' };
   return r;
 }
 
@@ -104,7 +110,8 @@ export const SCORES = [
       yesNo('sx.diaphoresis', 3, 'Diaphoresis'),
       derived('Radiates to arm, shoulder, neck or jaw', ['hx.chest_pain.radiation'], (ctx) => {
         const r = fact(ctx, 'hx.chest_pain.radiation'); if (!r.ok) return missingOf(r);
-        const pos = ['left_arm', 'right_arm', 'both_arms', 'jaw', 'neck_shoulder'].includes(r.value);
+        // Published item: "Radiates to arm or shoulder" (either side). Jaw / neck is this app's addition: open decision EDACS-JAW.
+        const pos = ['left_arm', 'right_arm', 'both_arms', 'shoulder', 'jaw'].includes(r.value);
         return { points: pos ? 5 : 0, shown: pos ? 'Yes' : 'No', positive: pos };
       }),
       derived('Pain occurred or worsened with inspiration', ['sx.pleuritic'], (ctx) => {
@@ -245,7 +252,7 @@ export const SCORES = [
       derived('Air or oxygen', ['vitals.o2device'], (ctx) => { const r = fact(ctx, 'vitals.o2device'); if (!r.ok) return missingOf(r); const o = r.value !== 'room_air'; return { points: o ? 2 : 0, shown: o ? 'Oxygen' : 'Air', positive: o }; }),
       banded('vitals.sbp', 'Systolic BP', [{ lte: 90, points: 3 }, { lte: 100, points: 2 }, { lte: 110, points: 1 }, { lte: 219, points: 0 }, { all: true, points: 3 }], 'mmHg'),
       banded('vitals.hr', 'Pulse', [{ lte: 40, points: 3 }, { lte: 50, points: 1 }, { lte: 90, points: 0 }, { lte: 110, points: 1 }, { lte: 130, points: 2 }, { all: true, points: 3 }], 'bpm'),
-      derived('Consciousness', ['exam.acvpu', 'gcs.e'], (ctx) => { const r = consciousness(ctx); if (!r.ok) return missingOf(r); const a = r.value === 'A'; return { points: a ? 0 : 3, shown: a ? 'Alert' : r.value === 'reduced' ? 'GCS below 15' : r.value, positive: !a }; }),
+      derived('Consciousness', ['exam.acvpu', 'gcs.e', 'exam.new_confusion'], (ctx) => { const r = consciousness(ctx); if (!r.ok) return missingOf(r); const a = r.value === 'A'; return { points: a ? 0 : 3, shown: a ? 'Alert' : r.value === 'reduced' ? 'GCS below 15' : r.value, positive: !a }; }),
       banded('vitals.temp', 'Temperature', [{ lte: 35.0, points: 3 }, { lte: 36.0, points: 1 }, { lte: 38.0, points: 0 }, { lte: 39.0, points: 1 }, { all: true, points: 2 }], '°C'),
     ],
     interpret: (t, comps) => {
@@ -265,7 +272,7 @@ export const SCORES = [
     inputs: [
       numTest('vitals.rr', 'Respiratory rate 22 or more', (v) => v >= 22, 1, '/min'),
       numTest('vitals.sbp', 'Systolic BP 100 or less', (v) => v <= 100, 1, 'mmHg'),
-      derived('Altered mentation', ['exam.acvpu', 'gcs.e'], (ctx) => { const r = consciousness(ctx); if (!r.ok) return missingOf(r); const alt = r.value !== 'A'; return { points: alt ? 1 : 0, shown: alt ? 'Yes' : 'No', positive: alt }; }),
+      derived('Altered mentation', ['exam.acvpu', 'gcs.e', 'exam.new_confusion'], (ctx) => { const r = consciousness(ctx); if (!r.ok) return missingOf(r); const alt = r.value !== 'A'; return { points: alt ? 1 : 0, shown: alt ? 'Yes' : 'No', positive: alt }; }),
     ],
     interpret: (t) => (t >= 2 ? lvl('2 or more', 'danger', 'Higher risk of poor outcome; assess for organ dysfunction and sepsis.') : lvl('below 2', 'caution', 'Does not exclude sepsis; continue assessment.')),
   },
@@ -373,11 +380,20 @@ export const SCORES = [
       if (p.value !== 'yes') return { ok: false, reason: 'headache did not peak within 1 hour.' };
       const f = fact(ctx, 'sx.focal_weakness'); if (!f.ok) return f;
       if (f.value === 'yes') return { ok: false, reason: 'new neurological deficit present (rule excludes these patients).' };
+      // The rule was studied in alert patients only (Perry 2013): it says nothing about a patient who is not alert.
+      const c = consciousness(ctx);
+      if (c.ok && c.value !== 'A') return { ok: false, reason: 'patient is not alert (the rule applies to alert patients only and cannot rule out SAH here).' };
       return { ok: true };
     },
     inputs: [
+      // Not a criterion (0 points). It keeps the rule from reading "negative" until alertness is on record;
+      // a positive criterion still gives "investigate" at once, which is the safe direction.
+      derived('Alert (the rule applies to alert patients only)', ['exam.acvpu', 'gcs.e', 'exam.new_confusion'], (ctx) => {
+        const r = consciousness(ctx); if (!r.ok) return missingOf(r);
+        return { points: 0, shown: 'Alert', positive: false };
+      }),
       numTest('patient.age', 'Age 40 or more', (v) => v >= 40, 1, 'y'),
-      yesNo('sx.neck_stiffness', 1, 'Neck pain or stiffness'),
+      anyYes(['sx.neck_stiffness', 'sx.neck_pain'], 1, 'Neck pain or stiffness'),
       yesNo('hx.headache.witnessed_loc', 1, 'Witnessed loss of consciousness'),
       yesNo('hx.headache.exertion', 1, 'Onset during exertion'),
       yesNo('hx.headache.thunderclap', 1, 'Thunderclap (instantly peaking)'),
@@ -414,9 +430,14 @@ export const SCORES = [
       if (comps.slice(0, 5).some((c) => c.positive)) return { total: null, result: lvl('CT required — high risk', 'danger', 'High-risk factor present (risk of needing neurosurgical intervention).') };
       return null;
     },
-    interpret: (t, comps) => (comps.slice(5).some((c) => c.positive)
-      ? lvl('CT required — medium risk', 'warn', 'Medium-risk factor present (risk of clinically important brain injury on CT).')
-      : lvl('CT not required by the rule', 'ok', 'No high- or medium-risk factors.')),
+    interpret: (t, comps, ctx) => {
+      if (comps.slice(5).some((c) => c.positive)) return lvl('CT required — medium risk', 'warn', 'Medium-risk factor present (risk of clinically important brain injury on CT).');
+      // Failure to reach GCS 15 within 2 hours is a high-risk factor (Stiell 2001), so a patient whose
+      // recorded GCS is still below 15 cannot be cleared, whatever was answered about the 2-hour mark.
+      const g = gcsTotal(ctx);
+      if (g !== null && g < 15) return lvl('not cleared — GCS still below 15', 'warn', 'The rule cannot clear a patient whose GCS is below 15. If it has not reached 15 by 2 hours after the injury, that is a high-risk factor: CT.');
+      return lvl('CT not required by the rule', 'ok', 'No high- or medium-risk factors.');
+    },
   },
 
   // ======================= ABDOMEN / GI BLEED =======================

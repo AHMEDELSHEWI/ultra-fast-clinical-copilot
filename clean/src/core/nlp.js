@@ -1,6 +1,8 @@
 // Offline natural-language intake (English + Arabic). Deterministic pattern extraction — no cloud AI.
 // Output is a PROPOSAL: nothing is written to the case until the clinician confirms it.
 
+import { validateVital } from './vitals.js';
+
 const AR_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
 const normalise = (t) => String(t ?? '').replace(/[٠-٩]/g, (d) => AR_DIGITS[d]).replace(/\s+/g, ' ').trim();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -100,12 +102,12 @@ export function parseAge(text) {
 }
 
 /**
- * @returns {{ age?:number, sex?:'male'|'female', complaints:string[], facts:Record<string, any> }}
+ * @returns {{ age?:number, sex?:'male'|'female', complaints:string[], facts:Record<string, any>, rejected:{key:string, value:any, message:string}[] }}
  */
 export function parseIntake(raw, pack) {
   const text = normalise(raw);
   const low = text.toLowerCase();
-  const out = { complaints: [], facts: {} };
+  const out = { complaints: [], facts: {}, rejected: [] };
   if (!text) return out;
 
   // ---- age
@@ -165,7 +167,7 @@ export function parseIntake(raw, pack) {
       const q = qFor(role);
       if (!q?.options) continue;
       const WORDS = { crushing: ['crushing', 'heavy', 'ساحق', 'ثقل'], pressure: ['pressure', 'tight', 'tightness', 'squeezing', 'ضغط'], sharp: ['sharp', 'stabbing', 'حاد'], pleuritic: ['pleuritic', 'worse on breathing', 'worse with inspiration'], burning: ['burning', 'حرقان'],
-        central: ['central', 'retrosternal', 'منتصف الصدر'], epigastric: ['epigastric', 'فم المعدة'], left_arm: ['left arm', 'الذراع الأيسر', 'الكتف الأيسر'], jaw: ['jaw', 'الفك'], back: ['to the back', 'into the back', 'radiating to back', 'الظهر'],
+        central: ['central', 'retrosternal', 'منتصف الصدر'], epigastric: ['epigastric', 'فم المعدة'], left_arm: ['left arm', 'الذراع الأيسر', 'الكتف الأيسر'], right_arm: ['right arm', 'الذراع الأيمن'], both_arms: ['both arms', 'الذراعين', 'الذراعان'], shoulder: ['shoulder', 'shoulders', 'الكتف', 'الكتفين'], jaw: ['jaw', 'الفك'], back: ['to the back', 'into the back', 'radiating to back', 'الظهر'],
         sudden: ['sudden', 'abrupt', 'مفاجئ'], gradual: ['gradual', 'تدريجي'] };
       for (const o of q.options) {
         const words = WORDS[o.v];
@@ -183,9 +185,24 @@ export function parseIntake(raw, pack) {
   num(/\b(?:hr|pulse|heart rate|النبض)\s*:?\s*(\d{2,3})\b/i, 'vitals.hr');
   num(/\b(?:rr|resp(?:iratory)? rate)\s*:?\s*(\d{1,2})\b/i, 'vitals.rr');
   num(/\b(?:spo2|sats?|saturation|o2 sat)\s*:?\s*(\d{2,3})\s*%?/i, 'vitals.spo2');
-  num(/\b(?:temp|temperature|t)\s*:?\s*(\d{2}(?:\.\d)?)\s*(?:°?c)?\b/i, 'vitals.temp');
+  num(/\b(?:temp|temperature)\s*:?\s*(\d{2}(?:\.\d)?)\s*(?:°?c)?\b/i, 'vitals.temp');
+  // A bare "T" is a temperature only when it is not the T of troponin T ("troponin T 45 ng/L", "TnT 40").
+  if (out.facts['vitals.temp'] === undefined) num(/(?<!\b(?:troponin|trop|tn|hs|ctn)[\s-]*)(?<![a-z])t\s*:?\s*(\d{2}(?:\.\d)?)\s*(?:°?c)?\b(?!\s*(?:ng|pg|ug|µg|mcg))/i, 'vitals.temp');
   const gcs = /\bE\s*([1-4])\s*V\s*([1-5])\s*M\s*([1-6])\b/i.exec(text);
   if (gcs) { out.facts['gcs.e'] = Number(gcs[1]); out.facts['gcs.v'] = Number(gcs[2]); out.facts['gcs.m'] = Number(gcs[3]); }
+  // The same plausibility limits as typed entry. A value outside them is not stored; it is listed in
+  // `rejected` so the clinician sees it was heard and can enter the real value. A blood pressure is
+  // kept or dropped as a pair.
+  for (const [key, value] of Object.entries(out.facts)) {
+    if (!key.startsWith('vitals.')) continue;
+    const check = validateVital(key.slice('vitals.'.length), value);
+    if (!check.ok) out.rejected.push({ key, value, message: check.message });
+  }
+  const bad = new Set(out.rejected.map((r) => r.key));
+  for (const [a, b] of [['vitals.sbp', 'vitals.dbp'], ['vitals.dbp', 'vitals.sbp']]) {
+    if (bad.has(a) && !bad.has(b) && out.facts[b] !== undefined) { out.rejected.push({ key: b, value: out.facts[b], message: 'Dropped with the other blood pressure value.' }); bad.add(b); }
+  }
+  for (const key of bad) delete out.facts[key];
   void low;
   return out;
 }
